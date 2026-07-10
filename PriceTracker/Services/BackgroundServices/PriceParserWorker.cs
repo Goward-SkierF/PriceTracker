@@ -31,14 +31,16 @@ namespace PriceTracker.Services.BackgroundServices
                     {
                         try
                         {
-                            decimal freshPrice = await parserContext.ParsePriceAsync(apartment.Url);
-
-                            if (freshPrice != apartment.CurrentPrice)
+                            decimal newPrice = await parserContext.ParsePriceAsync(apartment.Url);
+                            decimal roundNewPrice = decimal.Round(newPrice, 2);
+                            decimal roundCurrentPrice = decimal.Round(apartment.CurrentPrice, 2);
+                            if (roundNewPrice != roundCurrentPrice)
                             {
-                                apartment.CurrentPrice = freshPrice;
+                                apartment.CurrentPrice = newPrice;
                                 apartment.LastCheckedAt = DateTime.UtcNow;
                                 apartment.IsPriceChanged = true;
                             }
+                            db.Apartments.Update(apartment);
                         }
                         catch (Exception ex)
                         {

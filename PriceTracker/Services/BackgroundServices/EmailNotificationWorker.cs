@@ -33,7 +33,7 @@ namespace PriceTracker.Services.BackgroundServices
                     {
                         foreach (Subscription subscription in apartment.Subscriptions)
                         {
-                            try
+                            try   
                             {
                                 string subject = "Внимание! Изменилась цена на квартиру";
                                 string body = $"Новая цена: {apartment.CurrentPrice:N2} руб.<br/>Ссылка: {apartment.Url}";
@@ -46,6 +46,7 @@ namespace PriceTracker.Services.BackgroundServices
                             }
                         }
                         apartment.IsPriceChanged = false;
+                        db.Apartments.Update(apartment);
                     }
                     await db.SaveChangesAsync(stoppingToken);
                 }
