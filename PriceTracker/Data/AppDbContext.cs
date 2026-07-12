@@ -9,7 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Apartment> Apartments => Set<Apartment>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
-
+    public DbSet<PriceHistory> PriceHistory => Set<PriceHistory>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -27,6 +27,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             .WithMany(a => a.Subscriptions)
             .HasForeignKey(s => s.ApartmentId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PriceHistory>();
     }
 }
 

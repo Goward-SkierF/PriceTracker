@@ -2,13 +2,16 @@
 using PriceTracker.Data;
 using PriceTracker.Models.Entities;
 using PriceTracker.Services.Parsing;
+using PriceTracker.Services.Queue;
+using System.Threading.Channels;
 
 namespace PriceTracker.Services.BackgroundServices
 {
-    public class PriceParserWorker(IServiceProvider serviceProvider, ILogger<PriceParserWorker> logger) : BackgroundService
+    public class PriceParserWorker(IServiceProvider serviceProvider, ILogger<PriceParserWorker> logger, PriceQueue priceQueue) : BackgroundService
     {
         private readonly IServiceProvider _serviceProvider = serviceProvider;
         private readonly ILogger<PriceParserWorker> _logger = logger;
+        private readonly PriceQueue _priceQueue = priceQueue;
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             _logger.LogInformation("Фоновая служба отслеживания PriceParserWorker успешно запущена");
@@ -24,8 +27,8 @@ namespace PriceTracker.Services.BackgroundServices
                     PriceParserContext parserContext = scope.ServiceProvider.GetRequiredService<PriceParserContext>();
 
                     var apartments = await db.Apartments
-                        .Where(a => a.Subscriptions
-                        .Any())
+                        .Include(a => a.Subscriptions)
+                        .Where(a => a.Subscriptions.Any())
                         .ToListAsync(stoppingToken);
                     foreach (Apartment apartment in apartments)
                     {
@@ -36,18 +39,25 @@ namespace PriceTracker.Services.BackgroundServices
                             decimal roundCurrentPrice = decimal.Round(apartment.CurrentPrice, 2);
                             if (roundNewPrice != roundCurrentPrice)
                             {
+                                var subscriptionsList = apartment.Subscriptions.ToList();
+                                PriceChangedMessage message = new(apartment.Url, newPrice, subscriptionsList);
+                                //await _priceQueue.Writer.WriteAsync(message, stoppingToken);
+                                
+                                await _priceQueue.Writer.WriteAsync(message, stoppingToken);
+
                                 apartment.CurrentPrice = newPrice;
                                 apartment.LastCheckedAt = DateTime.UtcNow;
                                 apartment.IsPriceChanged = true;
+
+                                db.Apartments.Update(apartment);
+                                await db.SaveChangesAsync(stoppingToken);
                             }
-                            db.Apartments.Update(apartment);
                         }
                         catch (Exception ex)
                         {
                             _logger.LogError("Ошибка парсинга {Url}: {Msg}", apartment.Url, ex.Message);
                         }
                     }
-                    await db.SaveChangesAsync(stoppingToken);
                 }
                 catch (Exception ex)
                 {

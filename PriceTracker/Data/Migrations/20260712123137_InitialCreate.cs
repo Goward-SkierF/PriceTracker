@@ -28,6 +28,27 @@ namespace PriceTracker.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "PriceHistory",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    ApartmentId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Price = table.Column<decimal>(type: "TEXT", nullable: false),
+                    CheckedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PriceHistory", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PriceHistory_Apartments_ApartmentId",
+                        column: x => x.ApartmentId,
+                        principalTable: "Apartments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Subscriptions",
                 columns: table => new
                 {
@@ -54,6 +75,11 @@ namespace PriceTracker.Data.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_PriceHistory_ApartmentId",
+                table: "PriceHistory",
+                column: "ApartmentId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Subscriptions_ApartmentId_Email",
                 table: "Subscriptions",
                 columns: new[] { "ApartmentId", "Email" },
@@ -63,6 +89,9 @@ namespace PriceTracker.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "PriceHistory");
+
             migrationBuilder.DropTable(
                 name: "Subscriptions");
 

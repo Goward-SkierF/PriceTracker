@@ -44,6 +44,28 @@ namespace PriceTracker.Data.Migrations
                     b.ToTable("Apartments");
                 });
 
+            modelBuilder.Entity("PriceTracker.Models.Entities.PriceHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ApartmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CheckedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApartmentId");
+
+                    b.ToTable("PriceHistory");
+                });
+
             modelBuilder.Entity("PriceTracker.Models.Entities.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -65,6 +87,17 @@ namespace PriceTracker.Data.Migrations
                     b.ToTable("Subscriptions");
                 });
 
+            modelBuilder.Entity("PriceTracker.Models.Entities.PriceHistory", b =>
+                {
+                    b.HasOne("PriceTracker.Models.Entities.Apartment", "Apartment")
+                        .WithMany("PriceHistory")
+                        .HasForeignKey("ApartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Apartment");
+                });
+
             modelBuilder.Entity("PriceTracker.Models.Entities.Subscription", b =>
                 {
                     b.HasOne("PriceTracker.Models.Entities.Apartment", "Apartment")
@@ -78,6 +111,8 @@ namespace PriceTracker.Data.Migrations
 
             modelBuilder.Entity("PriceTracker.Models.Entities.Apartment", b =>
                 {
+                    b.Navigation("PriceHistory");
+
                     b.Navigation("Subscriptions");
                 });
 #pragma warning restore 612, 618
